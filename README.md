@@ -42,4 +42,5 @@ El sistema se validará mediante las pruebas de integración a cargo del área d
 ## 5. Instrucciones de Configuración y Uso
 1. *Clonar el repositorio:*
    ```bash
-   [git clone [https://github.com/TU-USUARIO/sistema-salud-rural-pe.git](https://github.com/TU-USUARIO/sistema-salud-rural-pe.git)](https://github.com/mzronald/Lp-Sistema-rural-PE.git)
+   https://github.com/mzronald/Lp-Sistema-rural-PE.git
+ 

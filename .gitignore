@@ -33,7 +33,7 @@ out/
 # Visual Studio Code
 .vscode
 
-# Build outcomes / Binaries
+# Build outcomes / Binarios
 bin/
 build/
 target/

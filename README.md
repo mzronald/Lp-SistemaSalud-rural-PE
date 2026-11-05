@@ -43,4 +43,9 @@ El sistema se validará mediante las pruebas de integración a cargo del área d
 1. *Clonar el repositorio:*
    ```bash
    https://github.com/mzronald/Lp-SistemaSalud-rural-PE.git
- 
+
+2. *Cada integrante trabaja sobre su propia rama*
+Antes de Escribir código o hacer cualquier cambio deberan crear una rama propia para no comprometer "main", posteriormente guardar cambios y subir la rama a Github
+
+3. *Solicitar integración o pull request*
+Al subir los cambios a GitHub aparecerá la opción de "pull request" quien subió los cambios debe solicitarla para que el encargao de integración y QA pueda revisarlo antes de fusionarlo con main

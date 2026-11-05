@@ -1,4 +1,4 @@
-# Lp-Sistema-rural-PE
+# Lp-SistemaSalud-rural-PE
 
 ## 1. Descripción del Proyecto
 En los puestos de salud rurales de nivel I-1 e I-2 (como el caso de estudio ficticio ubicado en Chetilla, Cajamarca), el registro manual en papel genera retrasos, duplicidad y pérdida de información. *Lp-SistemaRural-PE* digitaliza y agiliza tres procesos administrativos fundamentales:

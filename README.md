@@ -1,7 +1,7 @@
 # Lp-SistemaSalud-rural-PE
 
 ## 1. Descripción del Proyecto
-En los puestos de salud rurales de nivel I-1 e I-2 (como el caso de estudio ficticio ubicado en Chetilla, Cajamarca), el registro manual en papel genera retrasos, duplicidad y pérdida de información. *Lp-SistemaRural-PE* digitaliza y agiliza tres procesos administrativos fundamentales:
+En los puestos de salud rurales de nivel I-1 e I-2 (como el caso de estudio ficticio ubicado en Chetilla, Cajamarca), el registro manual en papel genera retrasos, duplicidad y pérdida de información. *Lp-SistemaSalud-Rural-PE* digitaliza y agiliza tres procesos administrativos fundamentales:
 * *RF01 y RF02:* Registro y consulta rápida de pacientes (evitando duplicados).
 * *RF03:* Gestión y programación de citas médicas.
 * *RF04 y RF05:* Registro de atenciones y generación de reportes de seguimiento.
@@ -42,5 +42,5 @@ El sistema se validará mediante las pruebas de integración a cargo del área d
 ## 5. Instrucciones de Configuración y Uso
 1. *Clonar el repositorio:*
    ```bash
-   https://github.com/mzronald/Lp-Sistema-rural-PE.git
+   https://github.com/mzronald/Lp-SistemaSalud-rural-PE.git
  

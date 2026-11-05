@@ -48,4 +48,4 @@ El sistema se validará mediante las pruebas de integración a cargo del área d
 Antes de Escribir código o hacer cualquier cambio deberan crear una rama propia para no comprometer "main", posteriormente guardar cambios y subir la rama a Github
 
 3. *Solicitar integración o pull request*
-Al subir los cambios a GitHub aparecerá la opción de "pull request" quien subió los cambios debe solicitarla para que el encargao de integración y QA pueda revisarlo antes de fusionarlo con main
+Al subir los cambios a GitHub aparecerá la opción de "pull request", quien subió los cambios debe solicitarla para que el encargado de integración y QA pueda revisarlo antes de fusionarlo con main

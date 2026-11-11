@@ -1,105 +1,64 @@
 package clases;
-import java.time.LocalDateTime;
-import java.util.ArrayList;
 
-public class Paciente {
-	private ArrayList<Persona>Pacientes;
-	private ArrayList<Cita> Citas;
-	private ArrayList<Atencion> Atenciones;
-	
-	public Paciente() {
-		this.Pacientes = new ArrayList<>(); 
-		this.Citas = new ArrayList<>();
-	    this.Atenciones = new ArrayList<>();
-	}
-	
-    public void agregarPaciente(Persona nuevoPaciente) {
-        this.Pacientes.add(nuevoPaciente);
-    }
-    
-    public void mostrarPacientes() {
-    
-        if (this.Pacientes.isEmpty()) {
-            System.out.println("No hay pacientes registrados.");
-            return;
-        }
+/**
+ * Entidad de paciente. En esta primera etapa el DNI se mantiene en memoria
+ * para trabajar únicamente con datos ficticios. El cifrado se implementará
+ * en la etapa de seguridad antes de usar datos reales.
+ */
+public class Paciente extends Persona {
+    private final int codigo;
+    private String dni;
+    private int edad;
 
-        System.out.println("\\n--- LISTA DE PACIENTES ---");
-        for (Persona p : this.Pacientes) {
-  
-            System.out.println("Codigo: "+p.getCodigo()+"| Nombre: " + p.getNombre() + " | DNI: " + p.getDocumentoDni());
+    public Paciente(int codigo, String nombre, String dni, int edad) {
+        super(nombre);
+        if (codigo <= 0) {
+            throw new IllegalArgumentException("El código debe ser un número positivo.");
         }
+        this.codigo = codigo;
+        setDni(dni);
+        setEdad(edad);
     }
-    
-    public void mostrarCitas() {
-        
-        if (this.Citas.isEmpty()) {
-            System.out.println("No hay citas registrados.");
-            return;
-        }
 
-        System.out.println("--- LISTA DE CITAS ---");
-        
-        java.time.format.DateTimeFormatter formateador = java.time.format.DateTimeFormatter.ofPattern("dd/MM/uuuu HH:mm");
-        
-        for (Cita c : this.Citas) {
-        	Persona p = c.getPaciente(); 
-        	String fechaAtencion = c.getFecha().format(formateador);
-        	 String fechaRegistro = c.getFechaHoy().format(formateador);
-        	 
-            System.out.println("Fecha/Hora de la Cita: " + fechaAtencion + " | Código: " + p.getCodigo() + " | Paciente: " + p.getNombre() + 
-            		" | DNI: " + p.getDocumentoDni() +" |  Fecha de Creacion: "+ fechaRegistro);
-        }
+    public int getCodigo() {
+        return codigo;
     }
-    
-    public Persona buscar(int codigoBuscar) {
-        for (Persona p : this.Pacientes) {
-             
-            if (p.getCodigo()==codigoBuscar) { 
-                return p; 
-            }
-        }
-        return null; 
-    }
-    
-    public void agregarCitas(Persona cita_paciente, LocalDateTime fecha, LocalDateTime fecha_hoy) {
-        Cita nuevaCita = new Cita(cita_paciente, fecha, fecha_hoy);
-        this.Citas.add(nuevaCita);
-        System.out.println("Cita agregada con éxito.");
-    }
-    
-    public void agregarAtencion(Persona perso_Atencion, LocalDateTime fecha, String Desc) {
-    	Atencion nuevaAtencion= new Atencion(perso_Atencion,fecha,Desc);
-    	this.Atenciones.add(nuevaAtencion);
-    	System.out.println("Atención agregada con éxito.");
-    }
-    
-    public void mostrarAtencion() {
-    	if(this.Atenciones.isEmpty()) {
-    		System.out.println("No hay Atenciones registradas");
-    		return;
-    	}
-    	
-    	System.out.println("--- LISTA DE ATENCIONES ---");
-    	
-    	java.time.format.DateTimeFormatter formateador = java.time.format.DateTimeFormatter.ofPattern("dd/MM/uuuu HH:mm");
-    	
-    	for(Atencion i: this.Atenciones) {
-    		Persona person =i.getPersonaAtendida();
-    		String fechaAtencion = i.getFechaAtencion().format(formateador);
-    		String descrip = i.getdDescripcion();
-    		
-            System.out.println("Fecha/Hora de la Atencion: " + fechaAtencion + " | Código: " + person.getCodigo() + " | Paciente: " + person.getNombre() + 
-            		" | DNI: " + person.getDocumentoDni() +" |  Descripcion: "+ descrip);
-    	}
-    }
-    
-    public void generarReporte() {
 
-    	    System.out.println("\n========== REPORTE GENERAL ==========");
-    	    System.out.println("Total de pacientes registrados: " + Pacientes.size());
-    	    System.out.println("Total de citas : " + Citas.size());
-    	    System.out.println("Total de Atenciones: " + Atenciones.size());
-    	    System.out.println("=====================================");
+    public String getDni() {
+        return dni;
+    }
+
+    /**
+     * Devuelve una versión apta para mostrar en pantalla.
+     * No sustituye al cifrado del dato almacenado.
+     */
+    public String getDniEnmascarado() {
+        return "****" + dni.substring(4);
+    }
+
+    public void setDni(String dni) {
+        if (dni == null || !dni.matches("\\d{8}")) {
+            throw new IllegalArgumentException("El DNI debe contener exactamente 8 dígitos.");
+        }
+        this.dni = dni;
+    }
+
+    public int getEdad() {
+        return edad;
+    }
+
+    public void setEdad(int edad) {
+        if (edad < 0 || edad > 120) {
+            throw new IllegalArgumentException("La edad debe estar entre 0 y 120 años.");
+        }
+        this.edad = edad;
+    }
+
+    @Override
+    public String toString() {
+        return "Paciente{codigo=" + codigo
+                + ", nombre='" + getNombre()
+                + "', dni='" + getDniEnmascarado()
+                + "', edad=" + edad + "}";
     }
 }

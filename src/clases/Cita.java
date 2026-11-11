@@ -1,63 +1,55 @@
 package clases;
-import java.util.Scanner;
+
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
-import java.time.format.ResolverStyle;
+import java.util.Objects;
 
 public class Cita {
-    private Persona paciente;
-    private LocalDateTime fecha;
-    private LocalDateTime fechaHoy;
+    private final int codigo;
+    private final Paciente paciente;
+    private LocalDateTime fechaHora;
+    private EstadoCita estado;
+    private final LocalDateTime fechaRegistro;
 
-    public Cita(Persona paciente, LocalDateTime fecha, LocalDateTime fechaHoy) {
-        this.paciente = paciente;
-        this.fecha = fecha;
-        this.fechaHoy = fechaHoy;
-    }
-
-
-    public Persona getPaciente() { 
-    	return paciente; 
-    }
-    
-    public LocalDateTime getFecha() { 
-    	return fecha; 
-    }
-
-
-    public static LocalDateTime pedirFecha() {
-    	Scanner t = new Scanner(System.in);
-    	String patron = "dd/MM/uuuu HH:mm";
-    	
-    	DateTimeFormatter formateador = DateTimeFormatter.ofPattern(patron).withResolverStyle(ResolverStyle.STRICT);
-        LocalDateTime fechaUsuario = null;
-        boolean esValida = false;
-
-        while (!esValida) {
-            System.out.print("Por favor, introduce la fecha y hora en formato (" + patron+") ");
-            String entrada = t.nextLine().trim();
-            if (entrada.isEmpty()) {
-                continue; 
-            }
-            try {
-                fechaUsuario = LocalDateTime.parse(entrada, formateador);
-                
-                if (fechaUsuario.isBefore(LocalDateTime.now())) {
-                    System.out.println(" Error: No puedes registrar una fecha/hora que ya pasó.");
-                    
-                } else {
-                    esValida = true; 
-                    
-                }
-                
-            } catch (DateTimeParseException e) {
-                System.out.println(" Error: Formato incorrecto o fecha/hora inválida. Inténtalo de nuevo.");
-            }
+    public Cita(int codigo, Paciente paciente, LocalDateTime fechaHora) {
+        if (codigo <= 0) {
+            throw new IllegalArgumentException("El código de cita debe ser positivo.");
         }
-        return fechaUsuario;
+        this.codigo = codigo;
+        this.paciente = Objects.requireNonNull(paciente, "El paciente es obligatorio.");
+        setFechaHora(fechaHora);
+        this.estado = EstadoCita.PENDIENTE;
+        this.fechaRegistro = LocalDateTime.now();
     }
-    public LocalDateTime getFechaHoy() {
-    	return fechaHoy;
+
+    public int getCodigo() {
+        return codigo;
+    }
+
+    public Paciente getPaciente() {
+        return paciente;
+    }
+
+    public LocalDateTime getFechaHora() {
+        return fechaHora;
+    }
+
+    public void setFechaHora(LocalDateTime fechaHora) {
+        Objects.requireNonNull(fechaHora, "La fecha y hora son obligatorias.");
+        if (fechaHora.isBefore(LocalDateTime.now())) {
+            throw new IllegalArgumentException("La cita no puede programarse en el pasado.");
+        }
+        this.fechaHora = fechaHora;
+    }
+
+    public EstadoCita getEstado() {
+        return estado;
+    }
+
+    public void setEstado(EstadoCita estado) {
+        this.estado = Objects.requireNonNull(estado, "El estado es obligatorio.");
+    }
+
+    public LocalDateTime getFechaRegistro() {
+        return fechaRegistro;
     }
 }

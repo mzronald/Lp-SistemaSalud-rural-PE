@@ -32,8 +32,14 @@ out/
 
 # Visual Studio Code
 .vscode
+# Eclipse
+.project
+.classpath
+.settings/
+temp/
 
 # Build outcomes / Binarios
 bin/
 build/
 target/
+

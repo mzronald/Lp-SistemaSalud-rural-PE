@@ -18,8 +18,8 @@ El proyecto es desarrollado por el siguiente equipo de trabajo:
 | *Arquitecto de Datos / Funcional* | Chacon Rojas Alyer Luiz | Estructura de colecciones y funciones de orden superior (map, filter, reduce). |
 | *Diseñador de Clases (UML)* | Guadalupe Cusquipoma Jhohan Antoni | Modelado de entidades (Paciente, Cita, Atencion) y patrones de diseño. |
 | *Integrador / Control de Versiones / QA* | Ronald Alfredo Moreno Zavaleta | Gestión de GitHub, integración continua y verificación de criterios de éxito (CE01-CE03). |
-| *Programador de Lógica (POO)* | Méndez Florián Anderson Elisban | Codificación del núcleo orientado a objetos en Java. |
-| *Programador de Validación y Seguridad* | Ponce Gutierrez Darwin Yefry | Validaciones (RF06), manejo de excepciones y protección de datos sin texto plano. |
+| *Programador de Lógica (POO)* | Ticlio Moreno Luis  | Codificación del núcleo orientado a objetos en Java. |
+| *Programador de Validación y Seguridad* | Cherrez Gavilan Alex | Validaciones (RF06), manejo de excepciones y protección de datos sin texto plano. |
 
 ---
 

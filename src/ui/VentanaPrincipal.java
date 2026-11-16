@@ -161,6 +161,8 @@ public class VentanaPrincipal extends JFrame {
         agregarCampo(formulario, "Fecha y hora (yyyy-MM-dd HH:mm)", txtFechaCita);
 
         JButton btnProgramar = boton("Programar cita");
+        btnProgramar.setForeground(Color.DARK_GRAY);
+        btnProgramar.setFont(new Font("Segoe UI", Font.BOLD, 12));
         btnProgramar.addActionListener(e -> programarCita());
         formulario.add(btnProgramar);
         formulario.add(Box.createVerticalStrut(16));
@@ -172,6 +174,8 @@ public class VentanaPrincipal extends JFrame {
         agregarCampo(formulario, "Código de cita", txtCodigoCitaEstado);
         agregarCampo(formulario, "Nuevo estado", cmbEstadoCita);
         JButton btnEstado = boton("Actualizar estado");
+        btnEstado.setForeground(Color.DARK_GRAY);
+        btnEstado.setFont(new Font("Segoe UI", Font.BOLD, 12));
         btnEstado.addActionListener(e -> actualizarEstadoCita());
         formulario.add(btnEstado);
 
@@ -199,6 +203,8 @@ public class VentanaPrincipal extends JFrame {
         formulario.add(new JScrollPane(txtDescripcionAtencion));
 
         JButton btnRegistrar = boton("Registrar atención");
+        btnRegistrar.setForeground(Color.DARK_GRAY);
+        btnRegistrar.setFont(new Font("Segoe UI", Font.BOLD, 12));
         btnRegistrar.addActionListener(e -> registrarAtencion());
         formulario.add(btnRegistrar);
 

@@ -46,8 +46,6 @@ target/
 .env
 .gguf
 .bin
-.txt
-.md
 appsettings.json
 .db
 .sqlite

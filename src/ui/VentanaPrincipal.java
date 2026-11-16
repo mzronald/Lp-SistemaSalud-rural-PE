@@ -107,6 +107,8 @@ public class VentanaPrincipal extends JFrame {
         agregarCampo(formulario, "Edad", txtEdad);
 
         JButton btnRegistrar = boton("Registrar paciente");
+        btnRegistrar.setForeground(Color.DARK_GRAY);
+        btnRegistrar.setFont(new Font("Segoe UI", Font.BOLD, 12));
         btnRegistrar.addActionListener(e -> registrarPaciente());
         JButton btnLimpiar = botonSecundario("Limpiar");
         btnLimpiar.addActionListener(e -> limpiarFormularioPaciente());
@@ -122,6 +124,8 @@ public class VentanaPrincipal extends JFrame {
         txtBuscarPaciente = campo();
         txtBuscarPaciente.setToolTipText("Escribe el código o DNI completo");
         JButton btnBuscar = boton("Buscar");
+        btnBuscar.setForeground(Color.DARK_GRAY);
+        btnBuscar.setFont(new Font("Segoe UI", Font.BOLD, 12));
         btnBuscar.addActionListener(e -> buscarPaciente());
         JButton btnMostrarTodos = botonSecundario("Mostrar todos");
         btnMostrarTodos.addActionListener(e -> refrescarPacientes());

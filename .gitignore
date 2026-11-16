@@ -43,3 +43,11 @@ bin/
 build/
 target/
 
+.env
+.gguf
+.bin
+appsettings.json
+.db
+.sqlite
+bin/
+obj/

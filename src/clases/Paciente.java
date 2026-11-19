@@ -1,13 +1,15 @@
 package clases;
 
+import seguridad.ProteccionDni;
+
 /**
- * Entidad de paciente. En esta primera etapa el DNI se mantiene en memoria
- * para trabajar únicamente con datos ficticios. El cifrado se implementará
- * en la etapa de seguridad antes de usar datos reales.
+ * Entidad de paciente. Conserva una huella HMAC-SHA256 del DNI y una versión
+ * enmascarada para mostrarla en pantalla; no conserva el DNI original.
  */
 public class Paciente extends Persona {
     private final int codigo;
-    private String dni;
+    private String huellaDni;
+    private String dniEnmascarado;
     private int edad;
 
     public Paciente(int codigo, String nombre, String dni, int edad) {
@@ -24,23 +26,21 @@ public class Paciente extends Persona {
         return codigo;
     }
 
-    public String getDni() {
-        return dni;
+    public String getHuellaDni() {
+        return huellaDni;
     }
 
-    /**
-     * Devuelve una versión apta para mostrar en pantalla.
-     * No sustituye al cifrado del dato almacenado.
-     */
+    /** Devuelve el DNI parcialmente oculto para su visualización. */
     public String getDniEnmascarado() {
-        return "****" + dni.substring(4);
+        return dniEnmascarado;
     }
 
     public void setDni(String dni) {
         if (dni == null || !dni.matches("\\d{8}")) {
             throw new IllegalArgumentException("El DNI debe contener exactamente 8 dígitos.");
         }
-        this.dni = dni;
+        this.huellaDni = ProteccionDni.generarHmac(dni);
+        this.dniEnmascarado = "****" + dni.substring(4);
     }
 
     public int getEdad() {

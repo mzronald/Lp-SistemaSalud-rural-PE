@@ -4,6 +4,7 @@ import clases.Atencion;
 import clases.Cita;
 import clases.EstadoCita;
 import clases.Paciente;
+import seguridad.ProteccionDni;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -35,7 +36,8 @@ public class GestorSalud {
         }
 
         boolean dniDuplicado = pacientes.stream()
-                .anyMatch(p -> p.getDni().equals(paciente.getDni()));
+                .anyMatch(p -> ProteccionDni.coincidenHuellas(
+                        p.getHuellaDni(), paciente.getHuellaDni()));
         if (dniDuplicado) {
             throw new IllegalArgumentException("Ya existe un paciente con ese DNI.");
         }
@@ -53,8 +55,10 @@ public class GestorSalud {
         if (dni == null || !dni.matches("\\d{8}")) {
             throw new IllegalArgumentException("Ingrese un DNI válido de 8 dígitos.");
         }
+        String huellaBuscada = ProteccionDni.generarHmac(dni);
         return pacientes.stream()
-                .filter(p -> p.getDni().equals(dni))
+                .filter(p -> ProteccionDni.coincidenHuellas(
+                        p.getHuellaDni(), huellaBuscada))
                 .findFirst();
     }
 

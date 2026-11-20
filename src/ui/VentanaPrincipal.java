@@ -223,6 +223,8 @@ public class VentanaPrincipal extends JFrame {
         areaReporte.setFont(new Font("Monospaced", Font.PLAIN, 15));
         areaReporte.setBorder(new EmptyBorder(18, 18, 18, 18));
         JButton btnActualizar = boton("Actualizar reporte");
+        btnActualizar.setForeground(Color.DARK_GRAY);
+        btnActualizar.setFont(new Font("Segoe UI", Font.BOLD, 12));
         btnActualizar.addActionListener(e -> refrescarReporte());
         panel.add(btnActualizar, BorderLayout.NORTH);
         panel.add(new JScrollPane(areaReporte), BorderLayout.CENTER);
@@ -245,6 +247,8 @@ public class VentanaPrincipal extends JFrame {
         } catch (NumberFormatException ex) {
             mostrarError("Código y edad deben ser números enteros.");
         } catch (IllegalArgumentException ex) {
+            mostrarError(ex.getMessage());
+        } catch (IllegalStateException ex) {
             mostrarError(ex.getMessage());
         }
     }
@@ -275,6 +279,8 @@ public class VentanaPrincipal extends JFrame {
                         "Sin resultados", JOptionPane.INFORMATION_MESSAGE);
             }
         } catch (IllegalArgumentException ex) {
+            mostrarError(ex.getMessage());
+        } catch (IllegalStateException ex) {
             mostrarError(ex.getMessage());
         }
     }

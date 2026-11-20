@@ -24,10 +24,11 @@ El proyecto es desarrollado por el siguiente equipo de trabajo:
 ---
 
 ## 3. Tecnologías y Restricciones Técnicas
-* *Lenguaje:* Java (OpenJDK).
+* *Lenguaje:* Java 21 (OpenJDK).
+* *IDE recomendado:* Eclipse IDE (también puede abrirse en otros IDE compatibles).
 * *Entorno de Desarrollo:* Visual Studio Code.
 * *Paradigmas:* Programación Orientada a Objetos (POO) como base y Programación Funcional para consultas y reportes.
-* *Seguridad y Normativa:* Cumplimiento de la *Ley N.° 29733 (Ley de Protección de Datos Personales)*, evitando almacenar información sensible en texto plano. Uso exclusivo de datos ficticios para pruebas.
+* *Seguridad y Normativa:* Para la identificación por DNI se utiliza una huella HMAC-SHA256 con una clave externa configurada mediante variable de entorno. El DNI original no se conserva en el objeto Paciente; solo se mantiene la huella y una versión enmascarada para mostrarla. El proyecto utiliza datos ficticios y esta medida no equivale a cifrar una base de datos ni acredita por sí sola el cumplimiento integral de la Ley N.° 29733.
 
 ---
 

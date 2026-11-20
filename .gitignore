@@ -44,10 +44,30 @@ build/
 target/
 
 .env
+.env.*
+!.env.example
+
+# Archivos locales
+secrets.properties
+application-local.properties
+config-local.properties
+
+*.key
+*.pem
+*.p12
+*.jks
+
+# INTELLIJ IDEA
+.idea/workspace.xml
+.idea/tasks.xml
+.idea/usage.statistics.xml
+
+# Configuraciones locales de ejecución
+.run-local/
 .gguf
 .bin
 appsettings.json
 .db
 .sqlite
-bin/
 obj/
+

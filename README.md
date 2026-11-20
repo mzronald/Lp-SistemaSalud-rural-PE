@@ -52,20 +52,43 @@ Antes de Escribir código o hacer cualquier cambio deberan crear una rama propia
 Al subir los cambios a GitHub aparecerá la opción de "pull request", quien subió los cambios debe solicitarla para que el encargado de integración y QA pueda revisarlo antes de fusionarlo con main.
 
 ## 6. Configuración de la clave HMAC-SHA256
+
 La aplicación necesita una clave secreta externa para generar y comparar las huellas de DNI. No se incluye una clave dentro del código ni del repositorio. Genere una clave aleatoria de al menos 32 bytes y guárdela de forma privada.
 
-Windows PowerShell (sesión actual)
+### Windows PowerShell (sesión actual)
+
+```powershell
 $rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
 $bytes = New-Object byte[] 32
 $rng.GetBytes($bytes)
 $env:SISTEMA_RURAL_HMAC_KEY = [Convert]::ToBase64String($bytes)
 $rng.Dispose()
+```
+
 Mantenga esa misma variable configurada mientras ejecuta la aplicación. Si cierra la terminal, deberá volver a cargar la misma clave secreta; no genere una nueva si necesita conservar los datos de una misma ejecución o futura persistencia.
 
-Linux (sesión actual)
+### Linux (sesión actual)
+
+```bash
 export SISTEMA_RURAL_HMAC_KEY="$(openssl rand -base64 32)"
-¿Dónde se aplica?
-seguridad/ProteccionDni.java: método generarHmac() aplica HMAC-SHA256 y coincidenHuellas() compara dos huellas de forma resistente a diferencias de tiempo. La clave se lee desde SISTEMA_RURAL_HMAC_KEY.
-clases/Paciente.java: setDni() genera y conserva la huella y el DNI enmascarado; no guarda el DNI original.
-servicios/GestorSalud.java: buscarPacientePorDni() genera la huella del DNI ingresado y la compara con la huella del paciente. registrarPaciente() también comprueba duplicados usando las huellas.
-Importante: HMAC es un mecanismo de autenticación/huella con clave, no cifrado reversible. Si en el futuro se necesita recuperar el DNI original, deberá diseñarse un mecanismo de cifrado separado y una gestión segura de claves.
+```
+
+### ¿Dónde se aplica?
+
+- `seguridad/ProteccionDni.java`: método `generarHmac()` aplica HMAC-SHA256 y `coincidenHuellas()` compara dos huellas de forma resistente a diferencias de tiempo. La clave se lee desde `SISTEMA_RURAL_HMAC_KEY`.
+- `clases/Paciente.java`: `setDni()` genera y conserva la huella y el DNI enmascarado; no guarda el DNI original.
+- `servicios/GestorSalud.java`: `buscarPacientePorDni()` genera la huella del DNI ingresado y la compara con la huella del paciente. `registrarPaciente()` también comprueba duplicados usando las huellas.
+
+**Importante:** HMAC es un mecanismo de autenticación/huella con clave, no cifrado reversible. Si en el futuro se necesita recuperar el DNI original, deberá diseñarse un mecanismo de cifrado separado y una gestión segura de claves.
+
+
+## 7. Ejecución en Eclipse con Java 21
+
+1. Descomprima el proyecto manteniendo la carpeta `Lp-SistemaSalud-rural-PE`.
+2. En Eclipse, seleccione **File > Import > Existing Projects into Workspace**.
+3. Seleccione la carpeta del proyecto y finalice la importación.
+4. Configure el JDK 21 en **Project > Properties > Java Build Path** y compruebe que el nivel del compilador sea 21.
+5. Configure primero la variable `SISTEMA_RURAL_HMAC_KEY` siguiendo el apartado anterior.
+6. Ejecute `src/clases/Principal.java` como **Java Application**.
+
+La aplicación mantiene los registros en memoria: al cerrarla, los datos de prueba se pierden.

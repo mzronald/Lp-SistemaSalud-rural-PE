@@ -1,7 +1,6 @@
 PROYECTO: Sistema de Gestión de Salud - Java Swing
 Java: 21
-IDE: Eclipse
-Proyecto: Proyecto_Salud_Java21
+IDE: Visual Studio Code/Eclipse/IntelliJ IDEA
 
 FUNCIONALIDADES
 1. Pacientes: registrar, buscar por código o DNI, mostrar registros.
@@ -10,16 +9,15 @@ FUNCIONALIDADES
 4. Reportes: conteos y promedio de edad.
 5. Validaciones: campos obligatorios, DNI de 8 dígitos, edad y fechas.
 
-IMPORTAR EN ECLIPSE
-1. Descomprime Proyecto_Salud_Java21_Swing.zip.
-2. En Eclipse: File > Import > Existing Projects into Workspace.
-3. Selecciona la carpeta Proyecto_Salud_Java21.
-4. Configura JDK 21 en Project > Properties > Java Build Path.
-5. Ejecuta src/clases/Principal.java (Run As > Java Application).
+SEGURIDAD DEL DNI
+- El DNI se valida al registrarlo y se transforma en una huella HMAC-SHA256.
+- La clase seguridad.ProteccionDni genera y compara las huellas.
+- La clase clases.Paciente conserva la huella y el DNI enmascarado, no el DNI original.
+- La clave se configura mediante la variable de entorno SISTEMA_RURAL_HMAC_KEY.
+- Consulte README.md para generar y configurar una clave de al menos 32 bytes.
+- HMAC no es cifrado reversible ni cifra una base de datos.
 
-NOTAS
+IMPORTANTE
 - Los datos se guardan en memoria y se pierden al cerrar la aplicación.
 - Utiliza únicamente datos ficticios. No introducir datos reales.
-- El DNI se enmascara en la tabla, pero todavía no se cifra físicamente.
 - El sistema no realiza diagnósticos ni se conecta al MINSA.
-- El almacenamiento cifrado y el patrón Repository serán etapas siguientes.

@@ -22,6 +22,24 @@ public class Paciente extends Persona {
         setEdad(edad);
     }
 
+    private Paciente(int codigo, String nombre, String huellaDni, String dniEnmascarado, int edad) {
+        super(nombre);
+        if (codigo <= 0) throw new IllegalArgumentException("El código debe ser positivo.");
+        if (huellaDni == null || huellaDni.isBlank()) throw new IllegalArgumentException("La huella DNI es obligatoria.");
+        if (dniEnmascarado == null || !dniEnmascarado.matches("\\*{4}\\d{4}")) throw new IllegalArgumentException("El DNI enmascarado no es válido.");
+        if (edad < 0 || edad > 120) throw new IllegalArgumentException("La edad debe estar entre 0 y 120 años.");
+        this.codigo = codigo;
+        this.huellaDni = huellaDni;
+        this.dniEnmascarado = dniEnmascarado;
+        this.edad = edad;
+    }
+
+    /** Reconstruye un paciente desde almacenamiento sin necesitar el DNI original. */
+    public static Paciente desdePersistencia(int codigo, String nombre, String huellaDni,
+                                              String dniEnmascarado, int edad) {
+        return new Paciente(codigo, nombre, huellaDni, dniEnmascarado, edad);
+    }
+
     public int getCodigo() {
         return codigo;
     }

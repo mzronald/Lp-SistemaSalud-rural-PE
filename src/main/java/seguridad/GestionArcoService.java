@@ -34,8 +34,14 @@ public final class GestionArcoService {
         Objects.requireNonNull(actor).exigirAdministrador();
         List<String[]> lista=new ArrayList<>();
         try(Connection cn=db.abrir();Statement st=cn.createStatement();ResultSet rs=st.executeQuery(
-                "SELECT id,fecha_solicitud,tipo,COALESCE(CAST(paciente_codigo AS TEXT),'—'),descripcion,estado,registrado_por,COALESCE(respuesta,'') FROM solicitudes_arco ORDER BY id DESC")) {
-            while(rs.next()) lista.add(new String[]{String.valueOf(rs.getInt(1)),rs.getString(2),rs.getString(3),rs.getString(4),cifrado.descifrar("solicitudes_arco.descripcion",rs.getString(5)),rs.getString(6),rs.getString(7),rs.getString(8)==null?"":cifrado.descifrar("solicitudes_arco.respuesta",rs.getString(8))});
+                 "SELECT id,fecha_solicitud,tipo,COALESCE(CAST(paciente_codigo AS TEXT),'—'),descripcion,estado,registrado_por,respuesta FROM solicitudes_arco ORDER BY id DESC")) {
+            while(rs.next()) {
+                String respuestaGuardada = rs.getString(8);
+                String respuesta = (respuestaGuardada == null || respuestaGuardada.isBlank())
+                        ? "" : cifrado.descifrar("solicitudes_arco.respuesta", respuestaGuardada);
+                lista.add(new String[]{String.valueOf(rs.getInt(1)),rs.getString(2),rs.getString(3),rs.getString(4),
+                        cifrado.descifrar("solicitudes_arco.descripcion",rs.getString(5)),rs.getString(6),rs.getString(7),respuesta});
+            }
             return lista;
         } catch(SQLException ex){throw new IllegalStateException("No se pudieron consultar las solicitudes ARCO.",ex);}
     }

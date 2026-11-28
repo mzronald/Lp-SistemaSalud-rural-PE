@@ -51,7 +51,7 @@ Las operaciones de escritura del servicio `GestorSalud` verifican el rol de la s
 
 - AES-256-GCM para los nombres de pacientes y las descripciones administrativas de atenciones.
 - HMAC-SHA256 del DNI para búsqueda por huella, sin conservar el DNI completo; se muestra solo enmascarado.
-- Migración de esquema v1 a v2 para cifrar datos que ya existían; la v3 agrega usuarios, auditoría y solicitudes ARCO. La migración v1/v2 se ejecuta al iniciar el repositorio. **Haga una copia de la base antes de actualizar y conserve las claves existentes.**
+- Migración de esquema v1 a v2 para cifrar datos que ya existían; la v3 agrega usuarios, auditoría y solicitudes ARCO. Al iniciar, también se revisan de forma transaccional e idempotente los campos personales conocidos para cifrar filas antiguas en texto claro que hayan quedado en bases con versión 2/3. Las filas que ya tienen el prefijo `enc:v1:` no se vuelven a cifrar. **Haga una copia de la base antes de actualizar y conserve las claves existentes.**
 - Inicio de sesión, roles, alta/desactivación de usuarios y control de permisos de escritura.
 - Auditoría de accesos y operaciones administrativas. La tabla de auditoría es de solo anexado mediante triggers SQLite; no se guardan contraseñas ni el contenido de datos personales en los detalles de auditoría.
 - Registro y seguimiento de solicitudes ARCO (acceso, rectificación, cancelación y oposición). La aplicación registra, clasifica y permite documentar su atención; no determina por sí sola la procedencia legal ni ejecuta automáticamente la supresión/rectificación de expedientes.

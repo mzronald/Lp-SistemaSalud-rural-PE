@@ -115,7 +115,7 @@ public class RepositorioSaludSQLite implements RepositorioSalud {
         String sql="SELECT a.*,p.nombre,p.huella_dni,p.dni_enmascarado,p.edad FROM atenciones a JOIN pacientes p ON p.codigo=a.paciente_codigo ORDER BY a.fecha_hora DESC";
         List<Atencion> lista=new ArrayList<>();
         try(Connection cn=db.abrir();Statement st=cn.createStatement();ResultSet rs=st.executeQuery(sql)){
-            while(rs.next()){Paciente p=Paciente.desdePersistencia(rs.getInt("paciente_codigo"), rs.getString("nombre"),
+            while(rs.next()){Paciente p=Paciente.desdePersistencia(rs.getInt("paciente_codigo"), cifrado.descifrar("pacientes.nombre", rs.getString("nombre")),
                     rs.getString("huella_dni"), rs.getString("dni_enmascarado"), rs.getInt("edad"));
                 lista.add(new Atencion(rs.getInt("codigo"),p,LocalDateTime.parse(rs.getString("fecha_hora")),cifrado.descifrar("atenciones.descripcion", rs.getString("descripcion"))));}return lista;
         }catch(SQLException ex){throw traducir("No se pudieron listar las atenciones.",ex);}

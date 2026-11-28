@@ -25,6 +25,8 @@ class GestionArcoServiceTest {
         try(Connection cn=db.abrir();Statement st=cn.createStatement();ResultSet rs=st.executeQuery("SELECT descripcion FROM solicitudes_arco WHERE id="+id)){
             assertTrue(rs.next());assertTrue(rs.getString(1).startsWith("enc:v1:"));assertFalse(rs.getString(1).contains("Solicitud de acceso"));
         }
-        assertEquals("Solicitud de acceso de prueba",arco.listar(admin).get(0)[4]);
+        var solicitud=arco.listar(admin).get(0);
+        assertEquals("Solicitud de acceso de prueba",solicitud[4]);
+        assertEquals("",solicitud[7]); // Una solicitud pendiente todavía no tiene respuesta. 
     }
 }

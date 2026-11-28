@@ -63,5 +63,7 @@ class RepositorioSaludSQLiteTest {
         assertEquals(1, repositorio.listarAtenciones().size());
         assertEquals("Registro administrativo de prueba ficticia",
                 repositorio.listarAtenciones().getFirst().getDescripcion());
+        assertEquals("Paciente Prueba",
+                repositorio.listarAtenciones().getFirst().getPaciente().getNombre());
     }
 }

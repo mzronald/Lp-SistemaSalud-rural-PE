@@ -21,6 +21,22 @@ public class Cita {
         this.fechaRegistro = LocalDateTime.now();
     }
 
+    private Cita(int codigo, Paciente paciente, LocalDateTime fechaHora,
+                 EstadoCita estado, LocalDateTime fechaRegistro) {
+        if (codigo <= 0) throw new IllegalArgumentException("El código de cita debe ser positivo.");
+        this.codigo = codigo;
+        this.paciente = Objects.requireNonNull(paciente, "El paciente es obligatorio.");
+        this.fechaHora = Objects.requireNonNull(fechaHora, "La fecha y hora son obligatorias.");
+        this.estado = Objects.requireNonNull(estado, "El estado es obligatorio.");
+        this.fechaRegistro = Objects.requireNonNull(fechaRegistro, "La fecha de registro es obligatoria.");
+    }
+
+    /** Reconstruye una cita persistida, incluso si su fecha ya quedó en el pasado. */
+    public static Cita desdePersistencia(int codigo, Paciente paciente, LocalDateTime fechaHora,
+                                         EstadoCita estado, LocalDateTime fechaRegistro) {
+        return new Cita(codigo, paciente, fechaHora, estado, fechaRegistro);
+    }
+
     public int getCodigo() {
         return codigo;
     }

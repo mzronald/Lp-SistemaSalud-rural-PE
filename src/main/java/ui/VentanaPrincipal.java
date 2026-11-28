@@ -5,7 +5,12 @@ import clases.Cita;
 import clases.EstadoCita;
 import clases.Paciente;
 import servicios.GestorSalud;
+import servicios.FabricaRegistros;
 import servicios.ReporteGeneral;
+import persistencia.ConexionBD;
+import seguridad.AuditoriaService;
+import seguridad.SesionUsuario;
+import java.nio.file.Path;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
@@ -20,7 +25,9 @@ import java.time.format.DateTimeParseException;
  * a los métodos de GestorSalud; las reglas de negocio permanecen en servicios.
  */
 public class VentanaPrincipal extends JFrame {
-    private final GestorSalud gestor = new GestorSalud();
+    private final GestorSalud gestor;
+    private final SesionUsuario sesion;
+    private final AuditoriaService auditoria;
     private final DateTimeFormatter formatoFecha = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
     private JTextField txtCodigoPaciente;
@@ -46,8 +53,13 @@ public class VentanaPrincipal extends JFrame {
 
     private JTextArea areaReporte;
 
-    public VentanaPrincipal() {
-        setTitle("Sistema de Gestión Administrativa - Puesto de Salud");
+    public VentanaPrincipal() { this(null); }
+
+    public VentanaPrincipal(SesionUsuario sesion) {
+        this.sesion = sesion;
+        this.gestor = sesion == null ? new GestorSalud() : new GestorSalud(sesion);
+        this.auditoria = sesion == null ? null : new AuditoriaService(new ConexionBD(Path.of("datos", "sistema_salud.db")));
+        setTitle("Sistema de Gestión Administrativa - Puesto de Salud" + (sesion == null ? "" : " · " + sesion.usuario() + " (" + sesion.rol() + ")"));
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setMinimumSize(new Dimension(980, 650));
         setSize(1120, 720);
@@ -84,9 +96,12 @@ public class VentanaPrincipal extends JFrame {
         pestanas.addTab("Citas", crearPanelCitas());
         pestanas.addTab("Atenciones", crearPanelAtenciones());
         pestanas.addTab("Reportes", crearPanelReportes());
+        if (sesion != null && sesion.esAdministrador()) {
+            pestanas.addTab("Administración y privacidad", new PanelAdministracion(sesion, new ConexionBD(Path.of("datos", "sistema_salud.db"))));
+        }
         raiz.add(pestanas, BorderLayout.CENTER);
 
-        JLabel pie = new JLabel("Versión inicial: los registros se conservan mientras la aplicación está abierta.");
+        JLabel pie = new JLabel("Base de datos local SQLite · Utilice únicamente datos ficticios en esta versión.");
         pie.setFont(new Font("SansSerif", Font.PLAIN, 11));
         pie.setForeground(new Color(105, 115, 125));
         raiz.add(pie, BorderLayout.SOUTH);
@@ -117,6 +132,10 @@ public class VentanaPrincipal extends JFrame {
         acciones.add(btnRegistrar);
         acciones.add(btnLimpiar);
         formulario.add(acciones);
+        if (sesion != null && !sesion.puedeModificarRegistros()) {
+            txtCodigoPaciente.setEnabled(false); txtNombre.setEnabled(false); txtDni.setEnabled(false); txtEdad.setEnabled(false);
+            btnRegistrar.setEnabled(false); btnLimpiar.setEnabled(false);
+        }
 
         JPanel busqueda = new JPanel(new BorderLayout(8, 0));
         busqueda.setOpaque(false);
@@ -178,6 +197,10 @@ public class VentanaPrincipal extends JFrame {
         btnEstado.setFont(new Font("Segoe UI", Font.BOLD, 12));
         btnEstado.addActionListener(e -> actualizarEstadoCita());
         formulario.add(btnEstado);
+        if (sesion != null && !sesion.puedeModificarRegistros()) {
+            txtCodigoPacienteCita.setEnabled(false); txtFechaCita.setEnabled(false); txtCodigoCitaEstado.setEnabled(false);
+            cmbEstadoCita.setEnabled(false); btnProgramar.setEnabled(false); btnEstado.setEnabled(false);
+        }
 
         modeloCitas = modelo(new String[]{"Código cita", "Código paciente", "Paciente", "Fecha y hora", "Estado"});
         tablaCitas = new JTable(modeloCitas);
@@ -207,6 +230,9 @@ public class VentanaPrincipal extends JFrame {
         btnRegistrar.setFont(new Font("Segoe UI", Font.BOLD, 12));
         btnRegistrar.addActionListener(e -> registrarAtencion());
         formulario.add(btnRegistrar);
+        if (sesion != null && !sesion.puedeModificarRegistros()) {
+            txtCodigoPacienteAtencion.setEnabled(false); txtFechaAtencion.setEnabled(false); txtDescripcionAtencion.setEnabled(false); btnRegistrar.setEnabled(false);
+        }
 
         modeloAtenciones = modelo(new String[]{"Código atención", "Código paciente", "Paciente", "Fecha y hora", "Descripción"});
         tablaAtenciones = new JTable(modeloAtenciones);
@@ -238,8 +264,9 @@ public class VentanaPrincipal extends JFrame {
             String dni = txtDni.getText().trim();
             int edad = Integer.parseInt(txtEdad.getText().trim());
 
-            Paciente paciente = new Paciente(codigo, nombre, dni, edad);
+            Paciente paciente = FabricaRegistros.crearPaciente(codigo, nombre, dni, edad);
             gestor.registrarPaciente(paciente);
+            auditar("REGISTRAR_PACIENTE", "pacientes", String.valueOf(codigo), "Alta de paciente");
             refrescarTodo();
             limpiarFormularioPaciente();
             JOptionPane.showMessageDialog(this, "Paciente registrado correctamente.",
@@ -274,6 +301,7 @@ public class VentanaPrincipal extends JFrame {
             }
             if (encontrado != null) {
                 agregarPacienteATabla(encontrado);
+                auditar("CONSULTAR_PACIENTE", "pacientes", String.valueOf(encontrado.getCodigo()), "Consulta de ficha");
             } else {
                 JOptionPane.showMessageDialog(this, "No se encontró un paciente con ese código o DNI.",
                         "Sin resultados", JOptionPane.INFORMATION_MESSAGE);
@@ -290,6 +318,7 @@ public class VentanaPrincipal extends JFrame {
             int codigoPaciente = Integer.parseInt(txtCodigoPacienteCita.getText().trim());
             LocalDateTime fecha = LocalDateTime.parse(txtFechaCita.getText().trim(), formatoFecha);
             Cita cita = gestor.programarCita(codigoPaciente, fecha);
+            auditar("PROGRAMAR_CITA", "citas", String.valueOf(cita.getCodigo()), "Cita creada");
             refrescarTodo();
             JOptionPane.showMessageDialog(this, "Cita programada. Código: " + cita.getCodigo(),
                     "Operación exitosa", JOptionPane.INFORMATION_MESSAGE);
@@ -307,6 +336,7 @@ public class VentanaPrincipal extends JFrame {
             int codigo = Integer.parseInt(txtCodigoCitaEstado.getText().trim());
             EstadoCita estado = (EstadoCita) cmbEstadoCita.getSelectedItem();
             gestor.actualizarEstadoCita(codigo, estado);
+            auditar("ACTUALIZAR_CITA", "citas", String.valueOf(codigo), "Estado=" + estado);
             refrescarTodo();
             JOptionPane.showMessageDialog(this, "Estado de la cita actualizado.",
                     "Operación exitosa", JOptionPane.INFORMATION_MESSAGE);
@@ -323,6 +353,7 @@ public class VentanaPrincipal extends JFrame {
             LocalDateTime fecha = LocalDateTime.parse(txtFechaAtencion.getText().trim(), formatoFecha);
             Atencion atencion = gestor.registrarAtencion(
                     codigoPaciente, fecha, txtDescripcionAtencion.getText());
+            auditar("REGISTRAR_ATENCION", "atenciones", String.valueOf(atencion.getCodigo()), "Atención administrativa registrada");
             refrescarTodo();
             txtDescripcionAtencion.setText("");
             JOptionPane.showMessageDialog(this, "Atención registrada. Código: " + atencion.getCodigo(),
@@ -400,6 +431,13 @@ public class VentanaPrincipal extends JFrame {
         txtDni.setText("");
         txtEdad.setText("");
         txtCodigoPaciente.requestFocus();
+    }
+
+    private void auditar(String accion, String entidad, String referencia, String detalle) {
+        if (auditoria != null && sesion != null) {
+            try { auditoria.registrar(sesion, accion, entidad, referencia, detalle); }
+            catch (RuntimeException ex) { mostrarError("La operación se completó, pero no se pudo guardar el evento de auditoría: " + ex.getMessage()); }
+        }
     }
 
     private void mostrarError(String mensaje) {

@@ -1,73 +1,50 @@
-# Compiled class file
+# Maven / Java
+target/
 *.class
-
-# Log file
-*.log
-
-# BlueJ files
-*.ctxt
-
-# Mobile Tools for Java (J2ME)
-.mtj.tmp/
-
-# Package Files #
 *.jar
-*.war
-*.nar
-*.ear
-*.zip
-*.tar.gz
-*.rar
-
-# virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
+*.log
 hs_err_pid*
 replay_pid*
 
-# IntelliJ IDEA
+# IDE
 .idea/
 *.iml
 *.iws
 *.ipr
-out/
-
-# Visual Studio Code
-.vscode
-# Eclipse
+.vscode/
 .project
 .classpath
 .settings/
-temp/
 
-# Build outcomes / Binarios
-bin/
-build/
-target/
+# Datos locales y bases de datos (NO subir información personal)
+datos/
+*.db
+*.sqlite
+*.sqlite3
+*.db-wal
+*.db-shm
+*.sqlite-wal
+*.sqlite-shm
 
+# Secretos y claves
 .env
 .env.*
 !.env.example
-
-# Archivos locales
 secrets.properties
 application-local.properties
 config-local.properties
-
 *.key
 *.pem
 *.p12
 *.jks
 
-# INTELLIJ IDEA
-.idea/workspace.xml
-.idea/tasks.xml
-.idea/usage.statistics.xml
+# Reportes de pruebas
+surefire-reports/
+*.db-journal
+*.sqlite-journal
 
-# Configuraciones locales de ejecución
-.run-local/
-.gguf
-.bin
-appsettings.json
-.db
-.sqlite
-obj/
-
+# Copias de seguridad locales
+backups/
+*.bak
+*.srbak
+*.srbak.tmp

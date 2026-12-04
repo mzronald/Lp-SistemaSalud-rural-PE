@@ -1,10 +1,12 @@
 package seguridad;
 
-import javax.crypto.Mac;
-import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+import java.util.Arrays;
 import java.util.Base64;
+
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
 
 /**
  * Genera huellas HMAC-SHA256 para comparar DNI sin conservar el número original.
@@ -15,6 +17,12 @@ public final class ProteccionDni {
     private static final String ALGORITMO = "HmacSHA256";
 
     private ProteccionDni() {
+    }
+
+    /** Valida la clave HMAC al iniciar y borra la copia temporal decodificada. */
+    public static void validarConfiguracion() {
+        byte[] clave = obtenerClave();
+        Arrays.fill(clave, (byte) 0);
     }
 
     public static String generarHmac(String dni) {

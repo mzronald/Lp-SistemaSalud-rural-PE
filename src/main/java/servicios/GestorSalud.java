@@ -19,35 +19,42 @@ import java.util.Optional;
 
 /** Servicio de negocio: conserva las reglas y delega el almacenamiento al repositorio. */
 public class GestorSalud {
+
+    private static volatile GestorSalud instancia;
+
     private final RepositorioSalud repositorio;
     private final SesionUsuario sesion;
 
-    /** Configuración normal: SQLite local en datos/sistema_salud.db. */
-    public GestorSalud() {
-        this(new ConexionBD(Path.of("datos", "sistema_salud.db")), null);
+    // Constructor privado para el Singleton.
+    private GestorSalud(SesionUsuario sesion) {
+        this.repositorio = new RepositorioSaludSQLite(
+            new ConexionBD(Path.of("datos", "sistema_salud.db"))
+        );
+        this.sesion = sesion;
     }
 
-    /** Constructor de la aplicación autenticada; aplica permisos a las operaciones de escritura. */
-    public GestorSalud(SesionUsuario sesion) {
-        this(new ConexionBD(Path.of("datos", "sistema_salud.db")), Objects.requireNonNull(sesion));
+    // Devuelve la única instancia de GestorSalud.
+    public static GestorSalud obtenerInstancia(SesionUsuario sesion) {
+        if (instancia == null) {
+            synchronized (GestorSalud.class) {
+                if (instancia == null) {
+                    instancia = new GestorSalud(sesion);
+                }
+            }
+        }
+        return instancia;
     }
 
-    private GestorSalud(ConexionBD conexion, SesionUsuario sesion) {
-        this(new RepositorioSaludSQLite(conexion), sesion);
-    }
-
-    /** Constructor útil para pruebas y para elegir una ubicación de base de datos. */
-    public GestorSalud(ConexionBD conexion) {
-        this(new RepositorioSaludSQLite(conexion), null);
-    }
-
-    /** Permite inyectar una implementación alternativa o simulada. */
-    public GestorSalud(RepositorioSalud repositorio) {
+    // Constructor para pruebas con repositorio personalizado.
+    GestorSalud(RepositorioSalud repositorio) {
         this(repositorio, null);
     }
 
-    public GestorSalud(RepositorioSalud repositorio, SesionUsuario sesion) {
-        this.repositorio = Objects.requireNonNull(repositorio, "El repositorio es obligatorio.");
+    // Inyección de dependencias para pruebas.
+    GestorSalud(RepositorioSalud repositorio, SesionUsuario sesion) {
+        this.repositorio = Objects.requireNonNull(
+            repositorio, "El repositorio es obligatorio."
+        );
         this.sesion = sesion;
     }
 

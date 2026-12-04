@@ -1,14 +1,24 @@
 package seguridad;
 
-import persistencia.ConexionBD;
+import java.security.MessageDigest;
+import java.security.SecureRandom;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Base64;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 
 import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.PBEKeySpec;
-import java.security.MessageDigest;
-import java.security.SecureRandom;
-import java.sql.*;
-import java.time.LocalDateTime;
-import java.util.*;
+
+import persistencia.ConexionBD;
 
 /** Autenticación local con PBKDF2-HMAC-SHA256, sal aleatoria y roles. */
 public final class AutenticacionService {
@@ -30,57 +40,63 @@ public final class AutenticacionService {
     }
 
     public void crearAdministradorInicial(String usuario, char[] clave) {
-        validarUsuarioYClave(usuario, clave);
-        try (Connection cn = db.abrir()) {
-            cn.setAutoCommit(false);
-            try (Statement st = cn.createStatement(); ResultSet rs = st.executeQuery("SELECT COUNT(*) FROM usuarios")) {
-                if (rs.next() && rs.getInt(1) != 0) throw new IllegalStateException("El administrador inicial ya fue creado.");
+        try {
+            validarUsuarioYClave(usuario, clave);
+            try (Connection cn = db.abrir()) {
+                cn.setAutoCommit(false);
+                try (Statement st = cn.createStatement(); ResultSet rs = st.executeQuery("SELECT COUNT(*) FROM usuarios")) {
+                    if (rs.next() && rs.getInt(1) != 0) throw new IllegalStateException("El administrador inicial ya fue creado.");
+                }
+                insertarUsuario(cn, usuario, clave, RolUsuario.ADMINISTRADOR);
+                registrarAuditoria(cn, usuario, "CREAR_ADMIN_INICIAL", "usuarios", null, "Configuración inicial");
+                cn.commit();
             }
-            insertarUsuario(cn, usuario, clave, RolUsuario.ADMINISTRADOR);
-            registrarAuditoria(cn, usuario, "CREAR_ADMIN_INICIAL", "usuarios", null, "Configuración inicial");
-            cn.commit();
         } catch (SQLException ex) { throw new IllegalStateException("No se pudo crear el administrador inicial.", ex); }
-        finally { Arrays.fill(clave, '\0'); }
+        finally { limpiar(clave); }
     }
 
     public Optional<SesionUsuario> autenticar(String usuario, char[] clave) {
-        if (usuario == null || usuario.isBlank() || clave == null) return Optional.empty();
-        try (Connection cn = db.abrir(); PreparedStatement ps = cn.prepareStatement(
-                "SELECT id,usuario,salt,hash,iteraciones,rol,activo FROM usuarios WHERE usuario=? COLLATE NOCASE")) {
-            ps.setString(1, usuario.trim());
-            try (ResultSet rs = ps.executeQuery()) {
-                if (!rs.next() || rs.getInt("activo") != 1) {
-                    registrarAuditoria(cn, "ANONIMO", "LOGIN_FALLIDO", "usuarios", null, "Credenciales no válidas");
-                    return Optional.empty();
+        try {
+            if (usuario == null || usuario.isBlank() || clave == null) return Optional.empty();
+            try (Connection cn = db.abrir(); PreparedStatement ps = cn.prepareStatement(
+                    "SELECT id,usuario,salt,hash,iteraciones,rol,activo FROM usuarios WHERE usuario=? COLLATE NOCASE")) {
+                ps.setString(1, usuario.trim());
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (!rs.next() || rs.getInt("activo") != 1) {
+                        registrarAuditoria(cn, "ANONIMO", "LOGIN_FALLIDO", "usuarios", null, "Credenciales no válidas");
+                        return Optional.empty();
+                    }
+                    byte[] salt = Base64.getDecoder().decode(rs.getString("salt"));
+                    byte[] esperado = Base64.getDecoder().decode(rs.getString("hash"));
+                    byte[] recibido = derivar(clave, salt, rs.getInt("iteraciones"));
+                    if (!MessageDigest.isEqual(esperado, recibido)) {
+                        registrarAuditoria(cn, usuario.trim(), "LOGIN_FALLIDO", "usuarios", String.valueOf(rs.getInt("id")), "Credenciales no válidas");
+                        return Optional.empty();
+                    }
+                    int id = rs.getInt("id");
+                    String nombre = rs.getString("usuario");
+                    RolUsuario rol = RolUsuario.valueOf(rs.getString("rol"));
+                    try (PreparedStatement up = cn.prepareStatement("UPDATE usuarios SET ultimo_acceso=? WHERE id=?")) {
+                        up.setString(1, LocalDateTime.now().toString()); up.setInt(2, id); up.executeUpdate();
+                    }
+                    registrarAuditoria(cn, nombre, "LOGIN_CORRECTO", "usuarios", String.valueOf(id), "Inicio de sesión");
+                    return Optional.of(new SesionUsuario(id, nombre, rol));
                 }
-                byte[] salt = Base64.getDecoder().decode(rs.getString("salt"));
-                byte[] esperado = Base64.getDecoder().decode(rs.getString("hash"));
-                byte[] recibido = derivar(clave, salt, rs.getInt("iteraciones"));
-                if (!MessageDigest.isEqual(esperado, recibido)) {
-                    registrarAuditoria(cn, usuario.trim(), "LOGIN_FALLIDO", "usuarios", String.valueOf(rs.getInt("id")), "Credenciales no válidas");
-                    return Optional.empty();
-                }
-                int id = rs.getInt("id");
-                String nombre = rs.getString("usuario");
-                RolUsuario rol = RolUsuario.valueOf(rs.getString("rol"));
-                try (PreparedStatement up = cn.prepareStatement("UPDATE usuarios SET ultimo_acceso=? WHERE id=?")) {
-                    up.setString(1, LocalDateTime.now().toString()); up.setInt(2, id); up.executeUpdate();
-                }
-                registrarAuditoria(cn, nombre, "LOGIN_CORRECTO", "usuarios", String.valueOf(id), "Inicio de sesión");
-                return Optional.of(new SesionUsuario(id, nombre, rol));
             }
         } catch (SQLException ex) { throw new IllegalStateException("No se pudo autenticar el usuario.", ex); }
-        finally { Arrays.fill(clave, '\0'); }
+        finally { limpiar(clave); }
     }
 
     public void crearUsuario(SesionUsuario actor, String usuario, char[] clave, RolUsuario rol) {
-        Objects.requireNonNull(actor).exigirAdministrador();
-        validarUsuarioYClave(usuario, clave); Objects.requireNonNull(rol);
-        try (Connection cn = db.abrir()) {
-            insertarUsuario(cn, usuario, clave, rol);
-            registrarAuditoria(cn, actor.usuario(), "CREAR_USUARIO", "usuarios", usuario.trim(), "Rol=" + rol);
+        try {
+            Objects.requireNonNull(actor).exigirAdministrador();
+            validarUsuarioYClave(usuario, clave); Objects.requireNonNull(rol);
+            try (Connection cn = db.abrir()) {
+                insertarUsuario(cn, usuario, clave, rol);
+                registrarAuditoria(cn, actor.usuario(), "CREAR_USUARIO", "usuarios", usuario.trim(), "Rol=" + rol);
+            }
         } catch (SQLException ex) { throw new IllegalStateException("No se pudo crear el usuario. Verifique que no exista.", ex); }
-        finally { Arrays.fill(clave, '\0'); }
+        finally { limpiar(clave); }
     }
 
     public List<String[]> listarUsuarios(SesionUsuario actor) {
@@ -114,15 +130,21 @@ public final class AutenticacionService {
     }
 
     public void restablecerClave(SesionUsuario actor, int id, char[] nuevaClave) {
-        Objects.requireNonNull(actor).exigirAdministrador();
-        validarUsuarioYClave("usuario.valido", nuevaClave);
-        byte[] salt=new byte[16];RANDOM.nextBytes(salt);byte[] hash=derivar(nuevaClave,salt,ITERACIONES);
-        try(Connection cn=db.abrir();PreparedStatement ps=cn.prepareStatement("UPDATE usuarios SET salt=?,hash=?,iteraciones=? WHERE id=?")) {
-            ps.setString(1,Base64.getEncoder().encodeToString(salt));ps.setString(2,Base64.getEncoder().encodeToString(hash));
-            ps.setInt(3,ITERACIONES);ps.setInt(4,id);if(ps.executeUpdate()!=1)throw new IllegalArgumentException("No existe el usuario indicado.");
-            registrarAuditoria(cn,actor.usuario(),"RESTABLECER_CLAVE","usuarios",String.valueOf(id),"Credencial restablecida por administrador");
+        try {
+            Objects.requireNonNull(actor).exigirAdministrador();
+            validarUsuarioYClave("usuario.valido", nuevaClave);
+            byte[] salt=new byte[16];RANDOM.nextBytes(salt);byte[] hash=derivar(nuevaClave,salt,ITERACIONES);
+            try(Connection cn=db.abrir();PreparedStatement ps=cn.prepareStatement("UPDATE usuarios SET salt=?,hash=?,iteraciones=? WHERE id=?")) {
+                ps.setString(1,Base64.getEncoder().encodeToString(salt));ps.setString(2,Base64.getEncoder().encodeToString(hash));
+                ps.setInt(3,ITERACIONES);ps.setInt(4,id);if(ps.executeUpdate()!=1)throw new IllegalArgumentException("No existe el usuario indicado.");
+                registrarAuditoria(cn,actor.usuario(),"RESTABLECER_CLAVE","usuarios",String.valueOf(id),"Credencial restablecida por administrador");
+            }
         }catch(SQLException ex){throw new IllegalStateException("No se pudo restablecer la contraseña.",ex);}
-        finally{Arrays.fill(nuevaClave,'\0');}
+        finally{limpiar(nuevaClave);}
+    }
+
+    private static void limpiar(char[] clave) {
+        if (clave != null) Arrays.fill(clave, '\0');
     }
 
     private void crearEsquema() {

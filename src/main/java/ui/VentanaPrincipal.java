@@ -57,7 +57,7 @@ public class VentanaPrincipal extends JFrame {
 
     public VentanaPrincipal(SesionUsuario sesion) {
         this.sesion = sesion;
-        this.gestor = sesion == null ? new GestorSalud() : new GestorSalud(sesion);
+        this.gestor = GestorSalud.obtenerInstancia(sesion);
         this.auditoria = sesion == null ? null : new AuditoriaService(new ConexionBD(Path.of("datos", "sistema_salud.db")));
         setTitle("Sistema de Gestión Administrativa - Puesto de Salud" + (sesion == null ? "" : " · " + sesion.usuario() + " (" + sesion.rol() + ")"));
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);

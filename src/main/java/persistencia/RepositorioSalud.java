@@ -1,12 +1,13 @@
 package persistencia;
 
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+
 import clases.Atencion;
 import clases.Cita;
 import clases.EstadoCita;
 import clases.Paciente;
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Optional;
 
 /** Contrato de persistencia para las tres entidades principales. */
 public interface RepositorioSalud {

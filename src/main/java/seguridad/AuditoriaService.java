@@ -1,9 +1,15 @@
 package seguridad;
 
-import persistencia.ConexionBD;
-import java.sql.*;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.time.LocalDateTime;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+
+import persistencia.ConexionBD;
 
 /** Consulta y registro de eventos de seguridad sin almacenar datos personales sensibles. */
 public final class AuditoriaService {

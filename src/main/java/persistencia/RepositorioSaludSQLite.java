@@ -1,11 +1,5 @@
 package persistencia;
 
-import clases.Atencion;
-import clases.Cita;
-import clases.EstadoCita;
-import clases.Paciente;
-import seguridad.CifradoDatos;
-
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -15,6 +9,12 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+
+import clases.Atencion;
+import clases.Cita;
+import clases.EstadoCita;
+import clases.Paciente;
+import seguridad.CifradoDatos;
 
 /** Implementación JDBC/SQLite de los repositorios del sistema. */
 public class RepositorioSaludSQLite implements RepositorioSalud {

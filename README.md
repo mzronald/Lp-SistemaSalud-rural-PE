@@ -4,27 +4,16 @@
 
 ### 1. Presentación del proyecto
 
-El proyecto **Lp-SistemaSalud-rural-PE** consiste en el desarrollo de
-una aplicación de escritorio con interfaz gráfica, construida en Java
-Swing, destinada a apoyar la gestión administrativa de un puesto de
-salud rural ficticio de nivel I-1 o I-2. Como referencia académica se
-considera un establecimiento ubicado en Chetilla, Cajamarca.
+**Lp-SistemaSalud-rural-PE** es una aplicación de escritorio desarrollada
+en Java Swing para apoyar la gestión administrativa de un puesto de salud
+rural ficticio. El proyecto toma como referencia académica un establecimiento
+de nivel I-1 o I-2 ubicado en Chetilla, Cajamarca.
 
-En este tipo de establecimientos, el manejo manual de la información
-puede ocasionar demoras en la atención administrativa, duplicidad de
-registros y dificultades para consultar o consolidar datos. Frente a
-esta situación, la aplicación propone digitalizar y organizar los
-principales procesos administrativos mediante módulos para el registro y
-búsqueda de pacientes, la programación de citas, el registro de
-atenciones y la generación de reportes.
-
-El sistema ha evolucionado por etapas. La primera versión se enfocó en
-implementar las funciones administrativas esenciales y su interfaz
-gráfica. En una segunda etapa se incorporaron mejoras en la persistencia
-de la información mediante SQLite, así como mecanismos adicionales de
-autenticación, autorización, auditoría y protección de datos. Esta
-versión integrada reúne dichas funcionalidades y conserva el propósito
-académico del proyecto.
+El proyecto busca reducir demoras, duplicidad de registros y dificultades
+de consulta mediante módulos para gestionar pacientes, citas, atenciones
+administrativas y reportes. La información se guarda localmente en SQLite;
+la aplicación también incorpora autenticación, roles, auditoría y protección
+de determinados datos.
 
 La aplicación trabaja con **datos ficticios** y está diseñada para fines
 de demostración y evaluación académica. No reemplaza un sistema clínico
@@ -52,37 +41,14 @@ persistencia de datos y medidas de seguridad.
 
 **Requerimientos funcionales contemplados**
 
-  -----------------------------------------------------------------------
-Código                  Requerimiento           Descripción
-  ----------------------- ----------------------- -----------------------
-RF01                    Registro de pacientes   Ingresar y guardar los
-datos administrativos
-de los pacientes.
-
-RF02                    Consulta de pacientes   Buscar y visualizar
-registros para
-facilitar su
-localización y evitar
-duplicados.
-
-RF03                    Gestión de citas        Registrar, consultar y
-actualizar citas.
-
-RF04                    Registro de atenciones  Guardar información
-administrativa básica
-de las atenciones
-realizadas.
-
-RF05                    Reportes                Generar resúmenes
-estadísticos de
-pacientes, citas y
-atenciones.
-
-RF06                    Validación              Verificar campos
-obligatorios y formatos
-de datos antes de
-procesar los registros.
-  -----------------------------------------------------------------------
+| Código | Requerimiento | Descripción |
+| :--- | :--- | :--- |
+| RF01 | Registro de pacientes | Ingresar y guardar los datos administrativos de los pacientes. |
+| RF02 | Consulta de pacientes | Buscar y visualizar registros para facilitar su localización y evitar duplicados. |
+| RF03 | Gestión de citas | Registrar, consultar y actualizar citas. |
+| RF04 | Registro de atenciones | Guardar información administrativa básica de las atenciones realizadas. |
+| RF05 | Reportes | Generar resúmenes estadísticos de pacientes, citas y atenciones. |
+| RF06 | Validación | Verificar campos obligatorios y formatos de datos antes de procesar los registros. |
 
 **Fuera del alcance:** el sistema no realiza diagnósticos, no prescribe
 tratamientos, no se conecta con plataformas del MINSA y no está
@@ -132,16 +98,12 @@ corresponde.
 El código fuente se organiza por paquetes, separando las
 responsabilidades principales:
 
--   `clases`: entidades del dominio y punto de entrada de la aplicación.
--   `persistencia`: conexión con SQLite, repositorios y migraciones de
-    la base de datos.
--   `seguridad`: cifrado, huellas HMAC, autenticación, roles, auditoría,
-    solicitudes ARCO y respaldos.
--   `servicios`: reglas de negocio, gestión de operaciones, fábrica y
-    generación de reportes.
--   `ui`: ventanas, formularios e interfaz Swing, incluido el acceso y
-    la administración.
--   `src/test/java`: pruebas automatizadas con JUnit 5.
+-   `src/main/java/clases`: entidades del dominio y punto de entrada de la aplicación.
+-   `src/main/java/persistencia`: conexión con SQLite, repositorios y migraciones de la base de datos.
+-   `src/main/java/seguridad`: cifrado, huellas HMAC, autenticación, roles, auditoría, solicitudes ARCO y respaldos.
+-   `src/main/java/servicios`: reglas de negocio, gestión de operaciones, fábrica y generación de reportes.
+-   `src/main/java/ui`: ventanas, formularios e interfaz Swing, incluido el acceso y la administración.
+-   `src/test/java`: pruebas automatizadas con JUnit 5; no forma parte del código que se ejecuta normalmente.
 
 Esta separación permite distinguir la presentación visual, las reglas
 del sistema, el almacenamiento de datos y los mecanismos de seguridad,
@@ -227,6 +189,11 @@ Antes de ejecutar el proyecto, se requiere:
 La estructura del proyecto sigue las rutas estándar de Maven:
 `src/main/java` y `src/test/java`.
 
+La base de datos activa se crea automáticamente en
+`datos/sistema_salud.db`, relativa a la carpeta desde la que se inicia la
+aplicación. La carpeta `datos` se genera si no existe. No borres la base de
+datos si necesitas conservar los registros existentes.
+
 ### 9. Configuración inicial
 
 **9.1. Obtener el proyecto**
@@ -256,6 +223,10 @@ IntelliJ (**Run \> Edit Configurations \> Environment variables**):
     respaldos cifrados. No debe perderse ni cambiarse sin un
     procedimiento de migración o rotación.
 
+Al iniciar, el programa valida que ambas claves estén presentes y tengan
+el formato requerido antes de abrir la base de datos o mostrar la pantalla
+de acceso.
+
 Para generar una clave aleatoria en PowerShell, ejecute el siguiente
 bloque por separado para cada variable y guarde los resultados en un
 gestor seguro:
@@ -273,6 +244,21 @@ publique las claves, no las envíe por chat y no las incluya en Git. El
 archivo `.gitignore` excluye datos locales, respaldos y archivos de
 secretos.
 
+Para iniciar el programa desde PowerShell, abre una terminal en la carpeta
+que contiene `pom.xml` y asigna las claves a esa sesión. Sustituye los textos
+de ejemplo por los dos resultados Base64 que guardaste:
+
+``` powershell
+$env:SISTEMA_RURAL_HMAC_KEY = 'PEGAR_CLAVE_HMAC'
+$env:SISTEMA_RURAL_AES_KEY = 'PEGAR_CLAVE_AES'
+mvn clean compile exec:java
+```
+
+Estas asignaciones duran mientras la ventana de PowerShell siga abierta. Si
+ejecutas el programa desde IntelliJ, configura las variables en la
+configuración de ejecución del IDE; esa configuración no se aplica
+automáticamente a otras terminales.
+
 **Importante:** antes de actualizar una instalación que ya contiene
 información, realice una copia de la base de datos y conserve las claves
 originales. Cambiar o perder las claves puede impedir la búsqueda o el
@@ -281,23 +267,24 @@ descifrado de datos previamente almacenados.
 ### 10. Primer inicio y ejecución
 
 1.  Configure las dos variables de entorno indicadas.
-2.  Ejecute la clase `clases.Principal` desde el IDE o utilice Maven
-    desde la carpeta que contiene `pom.xml`.
+2.  Ejecute la clase `clases.Principal` desde el IDE o, desde la carpeta
+    que contiene `pom.xml`, ejecute `mvn clean compile exec:java`.
 3.  En el primer inicio, la aplicación solicitará crear la cuenta
     inicial de administrador. No existe una contraseña predeterminada.
 4.  Inicie sesión con la cuenta creada. Las cuentas adicionales se
     pueden gestionar desde la pestaña **Administración y privacidad**.
 
-Comandos disponibles desde una terminal:
+Comandos disponibles desde una terminal con las variables de entorno
+configuradas en esa misma sesión:
 
-``` bash
+``` powershell
 mvn clean test
 mvn clean compile exec:java
 ```
 
 También puede ejecutar las pruebas por separado:
 
-``` bash
+``` powershell
 mvn test
 ```
 
@@ -312,13 +299,7 @@ de fusionarse con la rama principal.
 
 ### 12. Consideraciones finales
 
-**Lp-SistemaSalud-rural-PE** integra en una sola aplicación los módulos
-administrativos desarrollados durante sus etapas de evolución, junto con
-persistencia local y controles de seguridad. El proyecto permite
-demostrar la aplicación práctica de Java, Swing, SQLite, Maven, POO,
-recursos funcionales, validación de datos, pruebas y trabajo
-colaborativo con control de versiones.
-
-Su finalidad es académica y demostrativa. Los datos utilizados deben ser
-ficticios y la aplicación no debe considerarse un sistema clínico ni una
-solución lista para el tratamiento de información sanitaria real.
+El proyecto integra módulos administrativos con persistencia local y
+controles de seguridad para demostrar el uso de Java, Swing, SQLite, Maven,
+POO, validación de datos y pruebas. Su finalidad es académica: utiliza solo
+datos ficticios y no está preparado para tratar información sanitaria real.

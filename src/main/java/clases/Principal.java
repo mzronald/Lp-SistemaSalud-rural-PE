@@ -1,14 +1,19 @@
 package clases;
 
+import java.nio.file.Path;
+
+import javax.swing.JOptionPane;
+import javax.swing.SwingUtilities;
+import javax.swing.UIManager;
+
 import persistencia.ConexionBD;
 import persistencia.RepositorioSaludSQLite;
 import seguridad.AutenticacionService;
+import seguridad.CifradoDatos;
+import seguridad.ProteccionDni;
 import seguridad.SesionUsuario;
 import ui.AccesoDialog;
 import ui.VentanaPrincipal;
-
-import javax.swing.*;
-import java.nio.file.Path;
 
 /** Punto de entrada: prepara el almacenamiento, autentica y abre la interfaz. */
 public class Principal {
@@ -16,9 +21,11 @@ public class Principal {
         SwingUtilities.invokeLater(() -> {
             try {
                 UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
+                CifradoDatos cifrado = CifradoDatos.desdeEntorno();
+                ProteccionDni.validarConfiguracion();
                 ConexionBD db = new ConexionBD(Path.of("datos", "sistema_salud.db"));
-                // Inicializa/migra SQLite y comprueba que la clave AES esté disponible.
-                new RepositorioSaludSQLite(db);
+                // Valida ambas claves antes de abrir o migrar la base de datos.
+                new RepositorioSaludSQLite(db, cifrado);
                 AutenticacionService auth = new AutenticacionService(db);
                 SesionUsuario sesion = AccesoDialog.mostrar(null, auth).orElse(null);
                 if (sesion != null) new VentanaPrincipal(sesion).setVisible(true);

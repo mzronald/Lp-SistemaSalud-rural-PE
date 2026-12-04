@@ -1,7 +1,12 @@
 package persistencia;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+
 import seguridad.CifradoDatos;
-import java.sql.*;
 
 /** Inicializa/migra el esquema cifrado y crea las tablas de seguridad de la etapa 2. */
 public final class InicializadorBD {
